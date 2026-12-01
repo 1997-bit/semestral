@@ -136,6 +136,7 @@ def enviar_pendientes():
 
 def sincronizar_hora():
     global hora_sincronizada
+    ntptime.timeout = config.SEGUNDOS_ESPERA_HORA
     try:
         ntptime.settime()
         hora_sincronizada = True
