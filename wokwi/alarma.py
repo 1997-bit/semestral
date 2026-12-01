@@ -7,6 +7,7 @@ estado = "NORMAL"
 nivel_temperatura = "normal"  # normal, alta o baja
 segundos_luz = 0
 luz_aviso = False
+luz_alarma = False
 bateria_baja = False
 silenciado = False
 segundos_silencio = 0
@@ -32,7 +33,7 @@ def revisar(temperatura, luz, bateria):
 
 
 def calcular_estado():
-    if nivel_temperatura != "normal":
+    if nivel_temperatura != "normal" or luz_alarma:
         return "ALARMA"
     if luz_aviso or bateria_baja:
         return "AVISO"
@@ -47,6 +48,8 @@ def armar_mensaje():
         return "AVISO bateria"
     if silenciado:
         return "ALARMA silencio"
+    if luz_alarma:
+        return "ALARMA luz"
     return estado
 
 
@@ -95,7 +98,7 @@ def revisar_temperatura(temperatura, eventos):
 
 
 def revisar_luz(luz, eventos):
-    global segundos_luz, luz_aviso
+    global segundos_luz, luz_aviso, luz_alarma
     if luz:
         segundos_luz = segundos_luz + config.SEGUNDOS_ENTRE_LECTURAS
     else:
@@ -104,8 +107,12 @@ def revisar_luz(luz, eventos):
     if not luz_aviso and segundos_luz >= config.SEGUNDOS_CON_LUZ_PARA_AVISO:
         luz_aviso = True
         eventos.append("exposicion_luz")
-    elif luz_aviso and not luz:
+    if not luz_alarma and segundos_luz >= config.SEGUNDOS_CON_LUZ_PARA_ALARMA:
+        luz_alarma = True
+        eventos.append("exposicion_luz_larga")
+    if luz_aviso and not luz:
         luz_aviso = False
+        luz_alarma = False
         eventos.append("luz_normal")
 
 

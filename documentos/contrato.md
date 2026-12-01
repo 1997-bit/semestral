@@ -30,7 +30,7 @@ mostrar(linea1, linea2="")  # LCD
 | Iniciando | Conectando | LED azul |
 | `NORMAL` | 2 a 8 °C | LED verde |
 | `AVISO` | Luz durante 30 s o batería bajo 20% | LED amarillo |
-| `ALARMA` | Fuera de rango | LED rojo y buzzer |
+| `ALARMA` | Fuera de rango o luz durante 2 min | LED rojo y buzzer |
 
 Comandos `encender_frio`, `apagar_frio` y `silenciar`. El botón envía `silenciar`. Si a los 2 min sigue en `ALARMA`, vuelve a sonar.
 
@@ -43,7 +43,7 @@ Broker `broker.hivemq.com`
 | Tema | Mensaje |
 |---|---|
 | `ds8/frio/datos` | `{"temperatura":5,"luz":false,"bateria":90,"estado":"NORMAL","momento":1796083200}` |
-| `ds8/frio/eventos` | `{"tipo":"temperatura_alta","momento":1796083200}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada` |
+| `ds8/frio/eventos` | `{"tipo":"temperatura_alta","momento":1796083200}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `exposicion_luz_larga`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada` |
 | `ds8/frio/comandos` | `encender_frio` |
 | `ds8/frio/respuestas` | `{"accion":"encender_frio","origen":"mqtt","resultado":"ok","momento":1796083200}` |
 
