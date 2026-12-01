@@ -43,8 +43,8 @@ Broker `broker.hivemq.com`
 | Tema | Mensaje |
 |---|---|
 | `ds8/frio/datos` | `{"temperatura":5,"luz":false,"bateria":90,"estado":"NORMAL","momento":1796083200}` |
-| `ds8/frio/eventos` | `{"tipo":"temperatura_alta","momento":1796083200}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada`, `comando_rechazado` |
-| `ds8/frio/comandos` | `{"accion":"encender_frio","token":"..."}`. Sin el token de `secretos.py` se rechaza |
+| `ds8/frio/eventos` | `{"tipo":"temperatura_alta","momento":1796083200}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada` |
+| `ds8/frio/comandos` | `encender_frio` |
 | `ds8/frio/respuestas` | `{"accion":"encender_frio","origen":"mqtt","resultado":"ok","momento":1796083200}` |
 
 ## MariaDB
