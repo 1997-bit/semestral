@@ -3,7 +3,6 @@
 # Cada servidor se conecta por separado: si uno falla, el otro sigue
 
 import network
-import socket
 import time
 import machine
 import ubinascii
@@ -166,36 +165,21 @@ def momento():
 
 
 def conectar(servidor):
-    nombre = servidor["nombre"]
     cerrar(servidor["cliente"])
     servidor["cliente"] = None
-    inicio = time.ticks_ms()
-    print("[RED]", nombre, "buscando", servidor["servidor"])
-    try:
-        ip = socket.getaddrinfo(servidor["servidor"], PUERTO_MQTT)[0][-1][0]
-    except OSError as error:
-        print("[RED]", nombre, "DNS fallo:", error, milisegundos_desde(inicio))
-        return
-    print("[RED]", nombre, "DNS", ip, milisegundos_desde(inicio))
-
-    cliente = MQTTClient(servidor["id"], ip, port=PUERTO_MQTT, user=servidor["usuario"],
+    cliente = MQTTClient(servidor["id"], servidor["servidor"], port=PUERTO_MQTT, user=servidor["usuario"],
                          password=servidor["clave"], keepalive=60)
     cliente.set_callback(al_recibir_comando)
     try:
         cliente.connect(timeout=config.SEGUNDOS_ESPERA_SERVIDOR)
-        print("[RED]", nombre, "MQTT aceptado", milisegundos_desde(inicio))
         cliente.subscribe(servidor["tema"])
     except ERRORES_DE_RED as error:
-        print("[RED]", nombre, "no conecto:", repr(error), milisegundos_desde(inicio))
+        print("[RED]", servidor["nombre"], "no conecto:", repr(error))
         cerrar(cliente)  # sin esto cada intento fallido deja un socket abierto
         return
     servidor["cliente"] = cliente
     servidor["conectado"] = True
-    print("[RED]", nombre, "conectado", milisegundos_desde(inicio))
-
-
-def milisegundos_desde(inicio):
-    return "(" + str(time.ticks_diff(time.ticks_ms(), inicio)) + " ms)"
+    print("[RED]", servidor["nombre"], "conectado")
 
 
 def cerrar(cliente):
