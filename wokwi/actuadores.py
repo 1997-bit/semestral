@@ -37,11 +37,23 @@ def apagar_frio():
     relay.value(0)
 
 # LCD
+texto_actual = None
+
+
 def mostrar(linea1, linea2=""):
-    pantalla.clear()
-    pantalla.putstr(linea1)
+    global texto_actual
+    if (linea1, linea2) == texto_actual:
+        return
+    texto_actual = (linea1, linea2)
+    # Sin clear: escribe encima y rellena con espacios, asi no parpadea
+    pantalla.move_to(0, 0)
+    pantalla.putstr(rellenar(linea1))
     pantalla.move_to(0, 1)
-    pantalla.putstr(linea2)
+    pantalla.putstr(rellenar(linea2))
+
+
+def rellenar(linea):
+    return linea[:pines.LCD_COLUMNAS] + " " * (pines.LCD_COLUMNAS - len(linea))
 
 
 def actualizar_indicadores(estado, silenciado):
