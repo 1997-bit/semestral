@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS lecturas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
     temperatura FLOAT,
-    puerta TINYINT,
+    luz TINYINT,
     bateria TINYINT,
     estado VARCHAR(20)
 );

@@ -1,9 +1,12 @@
-# Wi-Fi y MQTT del Lab 7
+# Wi-Fi, HiveMQ y Adafruit IO
+# Sin red la alarma sigue funcionando, solo no se comunica
 
 import network
 import time
 import ujson
-from umqttsimple import MQTTClient
+from umqttsimple import MQTTClient, MQTTException
+import secretos
+import config
 
 SSID = 'Wokwi-GUEST'
 PASSWORD = ''
@@ -11,31 +14,149 @@ PASSWORD = ''
 MQTT_BROKER = "broker.hivemq.com"
 CLIENT_ID = "ds8_frio_pico1"
 
-TOPIC_PUB_DATOS = b"ds8/frio/datos"
-TOPIC_PUB_EVENTOS = b"ds8/frio/eventos"
-TOPIC_PUB_ACK = b"ds8/frio/ack"
-TOPIC_SUB_COMANDOS = b"ds8/frio/comandos"
+ADAFRUIT_SERVIDOR = "io.adafruit.com"
+ADAFRUIT_CLIENT_ID = "ds8_frio_aio"
+
+TEMA_DATOS = b"ds8/frio/datos"
+TEMA_EVENTOS = b"ds8/frio/eventos"
+TEMA_RESPUESTAS = b"ds8/frio/respuestas"
+TEMA_COMANDOS = b"ds8/frio/comandos"
+
+FEEDS = secretos.AIO_USUARIO + "/feeds/"
+
+ERRORES_DE_RED = (OSError, MQTTException)  # MQTTException: servidor rechaza, ej. key mala
+
+wifi = network.WLAN(network.STA_IF)
+cliente_hivemq = None
+cliente_adafruit = None
+conectado = False
+al_recibir_comando = None
+segundos_adafruit = 0
+segundos_sin_red = 0
+
+
+def iniciar(al_recibir):
+    global al_recibir_comando
+    al_recibir_comando = al_recibir
+    conectar_wifi()
+    conectar_red()
+
+
+def publicar(tema, datos):
+    usar_red(enviar_hivemq, tema, datos)
+
+
+def revisar_mensajes():
+    usar_red(revisar_clientes)
+
+
+def publicar_adafruit_si_toca(datos):
+    global segundos_adafruit
+    segundos_adafruit = segundos_adafruit + config.SEGUNDOS_ENTRE_LECTURAS
+    if segundos_adafruit < config.SEGUNDOS_ENTRE_ENVIOS_ADAFRUIT:
+        return
+    segundos_adafruit = 0
+    usar_red(enviar_adafruit, datos)
+
+
+def reconectar_si_toca():
+    global segundos_sin_red
+    if conectado:
+        return
+    segundos_sin_red = segundos_sin_red + config.SEGUNDOS_ENTRE_LECTURAS
+    if segundos_sin_red < config.SEGUNDOS_PARA_RECONECTAR:
+        return
+    segundos_sin_red = 0
+    conectar_red()
 
 
 def conectar_wifi():
     print("Conectando a Wi-Fi...")
-    wifi = network.WLAN(network.STA_IF)
     wifi.active(True)
     wifi.connect(SSID, PASSWORD)
-    while not wifi.isconnected():
-        time.sleep(0.5)
-    print("Wi-Fi conectado")
+    segundos = 0
+    while not wifi.isconnected() and segundos < config.SEGUNDOS_ESPERA_WIFI:
+        time.sleep(1)
+        segundos = segundos + 1
+
+    if wifi.isconnected():
+        print("Wi-Fi conectado")
+    else:
+        print("Wi-Fi no conecto, estado", wifi.status())
 
 
-def conectar_broker(recepcion_comandos):
-    print("Conectando a", MQTT_BROKER)
-    cliente = MQTTClient(CLIENT_ID, MQTT_BROKER, keepalive=60)
-    cliente.set_callback(recepcion_comandos)
+def revisar_wifi():
+    """True si hay Wi-Fi, si no reintenta sin esperar"""
+    if wifi.isconnected():
+        return True
+    if wifi.status() != network.STAT_CONNECTING:
+        print("Sin Wi-Fi, reintentando")
+        wifi.connect(SSID, PASSWORD)
+    return False
+
+
+def conectar_red():
+    global cliente_hivemq, cliente_adafruit, conectado
+    if not revisar_wifi():
+        return
+    cerrar(cliente_hivemq)
+    cerrar(cliente_adafruit)
+    try:
+        cliente_hivemq = conectar(CLIENT_ID, MQTT_BROKER, TEMA_COMANDOS)
+        cliente_adafruit = conectar(ADAFRUIT_CLIENT_ID, ADAFRUIT_SERVIDOR, FEEDS + "comandos",
+                                    secretos.AIO_USUARIO, secretos.AIO_KEY)
+        conectado = True
+    except ERRORES_DE_RED as error:
+        print("No se pudo conectar:", error)
+
+
+def conectar(id_cliente, servidor, tema, usuario=None, clave=None):
+    print("Conectando a", servidor)
+    cliente = MQTTClient(id_cliente, servidor, user=usuario, password=clave, keepalive=60)
+    cliente.set_callback(al_recibir_comando)
     cliente.connect()
-    cliente.subscribe(TOPIC_SUB_COMANDOS)
-    print("MQTT conectado")
+    cliente.subscribe(tema)
+    print("Conectado a", servidor)
     return cliente
 
 
-def publicar(cliente, topic, datos):
-    cliente.publish(topic, ujson.dumps(datos))
+def cerrar(cliente):
+    if cliente is None:
+        return
+    try:
+        cliente.sock.close()
+    except ERRORES_DE_RED:
+        pass
+
+
+def perder_conexion(error):
+    global conectado
+    if conectado:
+        print("Conexion perdida:", error)
+    conectado = False
+
+
+def usar_red(funcion, *argumentos):
+    if not conectado:
+        return
+    try:
+        funcion(*argumentos)
+    except ERRORES_DE_RED as error:
+        perder_conexion(error)
+
+
+def enviar_hivemq(tema, datos):
+    cliente_hivemq.publish(tema, ujson.dumps(datos))
+
+
+def revisar_clientes():
+    cliente_hivemq.check_msg()
+    cliente_adafruit.check_msg()
+
+
+def enviar_adafruit(datos):
+    if datos["temperatura"] is not None:
+        cliente_adafruit.publish(FEEDS + "temperatura", str(datos["temperatura"]))
+    cliente_adafruit.publish(FEEDS + "luz", str(int(datos["luz"])))  # 0 o 1 para el indicador
+    cliente_adafruit.publish(FEEDS + "bateria", str(datos["bateria"]))
+    cliente_adafruit.publish(FEEDS + "estado", datos["estado"])
