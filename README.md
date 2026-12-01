@@ -50,14 +50,19 @@ Monitoreo de nevera de vacunas entre 2 y 8 °C.
 
 ## Uso
 
+### Base de datos
+
+```
+sqlite3 puente/frio.db < sql/schema.sql
+sqlite3 puente/frio.db < sql/consultas.sql
+```
+
 ### Puente
 
 ```
 pip install -r requirements.txt
 python puente/logger.py
 ```
-
-Crea `puente/frio.db` con las tablas y vistas al arrancar.
 
 ### Consultas
 

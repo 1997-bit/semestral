@@ -1,40 +1,34 @@
-# Escucha HiveMQ y guarda en SQLite
+# Escucha HiveMQ y guarda cada mensaje en SQLite
 
-import json
+from pathlib import Path
+import sqlite3
 import paho.mqtt.client as mqtt
-import database
 
 BROKER = "broker.hivemq.com"
 PUERTO = 1883
-TEMA_DATOS = "ds8/frio/datos"
-TEMA_EVENTOS = "ds8/frio/eventos"
-TEMA_RESPUESTAS = "ds8/frio/respuestas"
+TEMAS = ["ds8/frio/datos", "ds8/frio/eventos", "ds8/frio/respuestas"]
+ARCHIVO = Path(__file__).parent / "frio.db"
+
+conexion = sqlite3.connect(ARCHIVO, isolation_level=None)  # guarda al instante, un error no deja la base trabada
 
 
 def al_conectar(cliente, userdata, flags, codigo, properties):
     # Aqui y no al inicio: al reconectar se pierden las suscripciones
-    cliente.subscribe(TEMA_DATOS)
-    cliente.subscribe(TEMA_EVENTOS)
-    cliente.subscribe(TEMA_RESPUESTAS)
+    for tema in TEMAS:
+        cliente.subscribe(tema)
     print("Escuchando HiveMQ")
 
 
 def al_recibir(cliente, userdata, mensaje):
-    # Un mensaje malo o un error al guardar no deben detener el logger
+    # Un mensaje malo no debe detener el logger
     try:
-        datos = json.loads(mensaje.payload)
-        print(mensaje.topic, datos)
-        if mensaje.topic == TEMA_DATOS:
-            database.guardar_lectura(datos)
-        elif mensaje.topic == TEMA_EVENTOS:
-            database.guardar_evento(datos)
-        elif mensaje.topic == TEMA_RESPUESTAS:
-            database.guardar_comando(datos)
+        texto = mensaje.payload.decode()
+        conexion.execute("INSERT INTO mensajes (tema, texto) VALUES (?, ?)", (mensaje.topic, texto))
+        print(mensaje.topic, texto)
     except Exception as error:
         print("No se guardo", mensaje.topic, mensaje.payload, error)
 
 
-database.crear_tablas()
 cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)  # sin ID fijo, el broker asigna uno unico
 cliente.on_connect = al_conectar
 cliente.on_message = al_recibir

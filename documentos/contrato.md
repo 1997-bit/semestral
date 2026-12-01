@@ -49,15 +49,15 @@ Broker `broker.hivemq.com`
 
 ## SQLite
 
-`puente/frio.db`, lo crea `logger.py` al arrancar.
+`puente/frio.db`. `logger.py` guarda cada mensaje tal cual en `mensajes` (tema, texto JSON). La base valida el JSON y lo separa en vistas:
 
-| Tabla | Columnas |
+| Vista | Columnas |
 |---|---|
 | `lecturas` | id, temperatura, luz, bateria, estado, fecha |
 | `eventos` | id, tipo, fecha |
 | `comandos` | id, accion, origen, resultado, fecha |
 
-`momento` es la hora Unix de la Pico (NTP). Si es `null`, la fecha la pone la PC al guardar.
+`momento` es la hora Unix de la Pico (NTP). Si es `null`, la fecha es la hora de llegada (`recibido`).
 
 Sin red, datos, eventos y respuestas se guardan en memoria (máximo 100, se borra el más viejo) y se envían en orden al reconectar. Si la Pico se reinicia sin red, se pierden.
 
