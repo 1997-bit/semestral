@@ -12,8 +12,8 @@ from umqttsimple import MQTTClient, MQTTException
 import secretos
 import config
 
-SSID = 'Wokwi-GUEST'
-PASSWORD = ''
+RED_WIFI = 'Wokwi-GUEST'
+CLAVE_WIFI = ''
 
 PUERTO_MQTT = 1883
 ID_PLACA = ubinascii.hexlify(machine.unique_id()).decode()
@@ -42,7 +42,7 @@ hivemq = {
 adafruit = {
     "nombre": "Adafruit",
     "servidor": "io.adafruit.com",
-    "id": "ds8_frio_aio_" + ID_PLACA,
+    "id": "ds8_frio_adafruit_" + ID_PLACA,
     "tema": FEEDS + "comandos",
     "usuario": secretos.AIO_USUARIO,
     "clave": secretos.AIO_KEY,
@@ -117,7 +117,7 @@ def reconectar_si_toca():
 def conectar_wifi():
     print("Conectando a Wi-Fi...")
     wifi.active(True)
-    wifi.connect(SSID, PASSWORD)
+    wifi.connect(RED_WIFI, CLAVE_WIFI)
     segundos = 0
     while not wifi.isconnected() and segundos < config.SEGUNDOS_ESPERA_WIFI:
         time.sleep(1)
@@ -135,7 +135,7 @@ def revisar_wifi():
         return True
     if wifi.status() != network.STAT_CONNECTING:
         print("Sin Wi-Fi, reintentando")
-        wifi.connect(SSID, PASSWORD)
+        wifi.connect(RED_WIFI, CLAVE_WIFI)
     return False
 
 
@@ -172,7 +172,7 @@ def sincronizar_hora():
         print("No se pudo sincronizar la hora:", error)
 
 
-def momento():
+def leer_hora():
     """Segundos Unix o None si no hay hora real"""
     if not hora_sincronizada:
         return None

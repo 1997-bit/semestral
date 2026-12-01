@@ -3,10 +3,10 @@ import dht
 import pines
 import config
 
-sensor_temperatura = dht.DHT22(Pin(pines.DHT_PIN))
-sensor_luz = ADC(Pin(pines.LDR_PIN))
-potenciometro = ADC(Pin(pines.POT_PIN))
-boton = Pin(pines.BOTON_PIN, Pin.IN, Pin.PULL_UP)  # 0 presionado
+sensor_temperatura = dht.DHT22(Pin(pines.PIN_SENSOR_TEMPERATURA))
+sensor_luz = ADC(Pin(pines.PIN_SENSOR_LUZ))
+potenciometro = ADC(Pin(pines.PIN_POTENCIOMETRO))
+boton = Pin(pines.PIN_BOTON, Pin.IN, Pin.PULL_UP)  # 0 presionado
 
 ADC_MAXIMO = 65535
 

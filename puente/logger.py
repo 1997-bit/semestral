@@ -19,19 +19,19 @@ def al_conectar(cliente, userdata, flags, codigo, properties):
     print("Escuchando HiveMQ")
 
 
-def al_recibir(cliente, userdata, msg):
+def al_recibir(cliente, userdata, mensaje):
     # Un mensaje malo o MariaDB caida no deben detener el logger
     try:
-        datos = json.loads(msg.payload)
-        print(msg.topic, datos)
-        if msg.topic == TEMA_DATOS:
+        datos = json.loads(mensaje.payload)
+        print(mensaje.topic, datos)
+        if mensaje.topic == TEMA_DATOS:
             database.guardar_lectura(datos)
-        elif msg.topic == TEMA_EVENTOS:
+        elif mensaje.topic == TEMA_EVENTOS:
             database.guardar_evento(datos)
-        elif msg.topic == TEMA_RESPUESTAS:
+        elif mensaje.topic == TEMA_RESPUESTAS:
             database.guardar_comando(datos)
     except Exception as error:
-        print("No se guardo", msg.topic, msg.payload, error)
+        print("No se guardo", mensaje.topic, mensaje.payload, error)
 
 
 cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)  # sin ID fijo, el broker asigna uno unico

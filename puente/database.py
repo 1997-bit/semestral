@@ -20,7 +20,7 @@ def ejecutar(sql, valores):
     conexion.close()
 
 
-def fecha(datos):
+def obtener_fecha(datos):
     """Hora de la Pico, o la de ahora si no la sabe"""
     if datos.get("momento") is None:
         return datetime.now()
@@ -30,16 +30,16 @@ def fecha(datos):
 def guardar_lectura(datos):
     ejecutar(
         "INSERT INTO lecturas (fecha, temperatura, luz, bateria, estado) VALUES (%s, %s, %s, %s, %s)",
-        (fecha(datos), datos["temperatura"], datos["luz"], datos["bateria"], datos["estado"]),
+        (obtener_fecha(datos), datos["temperatura"], datos["luz"], datos["bateria"], datos["estado"]),
     )
 
 
 def guardar_evento(datos):
-    ejecutar("INSERT INTO eventos (fecha, tipo) VALUES (%s, %s)", (fecha(datos), datos["tipo"]))
+    ejecutar("INSERT INTO eventos (fecha, tipo) VALUES (%s, %s)", (obtener_fecha(datos), datos["tipo"]))
 
 
 def guardar_comando(datos):
     ejecutar(
         "INSERT INTO comandos (fecha, accion, origen, resultado) VALUES (%s, %s, %s, %s)",
-        (fecha(datos), datos["accion"], datos["origen"], datos["resultado"]),
+        (obtener_fecha(datos), datos["accion"], datos["origen"], datos["resultado"]),
     )

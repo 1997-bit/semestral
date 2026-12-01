@@ -30,17 +30,17 @@ def al_cumplir_tiempo(timer):
 
 def procesar_comando(accion, origen):
     resultado = alarma.ejecutar_comando(accion)
-    datos = {"accion": accion, "origen": origen, "resultado": resultado, "momento": mqtt.momento()}
+    datos = {"accion": accion, "origen": origen, "resultado": resultado, "momento": mqtt.leer_hora()}
     print("[CMD]", datos)
     mqtt.publicar(mqtt.TEMA_RESPUESTAS, datos)
 
 
-def al_recibir(topic, mensaje):
+def al_recibir(tema, mensaje):
     try:
         texto = mensaje.decode()
     except UnicodeError:
         return
-    if topic == mqtt.TEMA_COMANDOS:
+    if tema == mqtt.TEMA_COMANDOS:
         origen = "mqtt"
     else:
         origen = "adafruit"
@@ -54,18 +54,18 @@ def atender_lectura():
 
     for evento in alarma.revisar(temperatura, luz, bateria):
         print("[EVENTO]", evento)
-        mqtt.publicar(mqtt.TEMA_EVENTOS, {"tipo": evento, "momento": mqtt.momento()})
+        mqtt.publicar(mqtt.TEMA_EVENTOS, {"tipo": evento, "momento": mqtt.leer_hora()})
 
     datos = {
         "temperatura": temperatura,
         "luz": luz,
         "bateria": bateria,
         "estado": alarma.estado,
-        "momento": mqtt.momento(),
+        "momento": mqtt.leer_hora(),
     }
     print("[DATOS]", datos)
     mqtt.publicar(mqtt.TEMA_DATOS, datos)
-    actuadores.mostrar("Temp: " + str(temperatura) + " C", alarma.mensaje())
+    actuadores.mostrar("Temp: " + str(temperatura) + " C", alarma.armar_mensaje())
     return datos
 
 

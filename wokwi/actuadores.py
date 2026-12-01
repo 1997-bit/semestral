@@ -3,12 +3,12 @@ from i2c_lcd import I2cLcd
 import pines
 import config
 
-led_rojo = Pin(pines.LED_ROJO_PIN, Pin.OUT)
-led_verde = Pin(pines.LED_VERDE_PIN, Pin.OUT)
-led_azul = Pin(pines.LED_AZUL_PIN, Pin.OUT)
-relay = Pin(pines.RELAY_PIN, Pin.OUT)
+led_rojo = Pin(pines.PIN_LED_ROJO, Pin.OUT)
+led_verde = Pin(pines.PIN_LED_VERDE, Pin.OUT)
+led_azul = Pin(pines.PIN_LED_AZUL, Pin.OUT)
+relay = Pin(pines.PIN_RELAY, Pin.OUT)
 
-buzzer = PWM(Pin(pines.BUZZER_PIN))
+buzzer = PWM(Pin(pines.PIN_BUZZER))
 buzzer.freq(config.BUZZER_TONO)
 
 i2c = I2C(0, sda=Pin(pines.LCD_SDA), scl=Pin(pines.LCD_SCL), freq=400000)

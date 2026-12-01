@@ -39,7 +39,7 @@ def calcular_estado():
     return "NORMAL"
 
 
-def mensaje():
+def armar_mensaje():
     """Linea 2 de la LCD"""
     if estado == "AVISO" and luz_aviso:
         return "AVISO luz"
