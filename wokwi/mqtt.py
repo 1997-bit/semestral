@@ -2,8 +2,6 @@
 
 import network
 import time
-import machine
-import ubinascii
 import ujson
 import ntptime
 from umqttsimple import MQTTClient, MQTTException
@@ -15,7 +13,6 @@ CLAVE_WIFI = ''
 
 PUERTO_MQTT = 1883
 SEGUNDOS_KEEPALIVE = 60
-ID_PLACA = ubinascii.hexlify(machine.unique_id()).decode()
 
 TEMA_DATOS = b"ds8/frio/datos"
 TEMA_EVENTOS = b"ds8/frio/eventos"
@@ -31,7 +28,6 @@ ERRORES_DE_RED = (OSError, MQTTException, IndexError, AssertionError)
 hivemq = {
     "nombre": "HiveMQ",
     "servidor": "broker.hivemq.com",
-    "id": "ds8_frio_" + ID_PLACA,
     "tema": TEMA_COMANDOS,
     "usuario": None,
     "clave": None,
@@ -41,7 +37,6 @@ hivemq = {
 adafruit = {
     "nombre": "Adafruit",
     "servidor": "io.adafruit.com",
-    "id": "ds8_frio_adafruit_" + ID_PLACA,
     "tema": FEEDS + "comandos",
     "usuario": secretos.AIO_USUARIO,
     "clave": secretos.AIO_KEY,
@@ -181,7 +176,8 @@ def leer_hora():
 def conectar(servidor):
     cerrar(servidor["cliente"])
     servidor["cliente"] = None
-    cliente = MQTTClient(servidor["id"], servidor["servidor"], port=PUERTO_MQTT, user=servidor["usuario"],
+    # sin ID fijo, el servidor asigna uno unico
+    cliente = MQTTClient("", servidor["servidor"], port=PUERTO_MQTT, user=servidor["usuario"],
                          password=servidor["clave"], keepalive=SEGUNDOS_KEEPALIVE)
     cliente.set_callback(al_recibir_comando)
     try:
