@@ -50,13 +50,14 @@ def atender_lectura():
 
     for evento in alarma.revisar(temperatura, luz, bateria):
         print("[EVENTO]", evento)
-        mqtt.publicar(mqtt.TEMA_EVENTOS, {"tipo": evento})
+        mqtt.publicar(mqtt.TEMA_EVENTOS, {"tipo": evento, "momento": mqtt.momento()})
 
     datos = {
         "temperatura": temperatura,
         "luz": luz,
         "bateria": bateria,
         "estado": alarma.estado,
+        "momento": mqtt.momento(),
     }
     print("[DATOS]", datos)
     mqtt.publicar(mqtt.TEMA_DATOS, datos)

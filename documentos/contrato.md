@@ -42,8 +42,8 @@ Broker `broker.hivemq.com`
 
 | Tema | Mensaje |
 |---|---|
-| `ds8/frio/datos` | `{"temperatura":5,"luz":false,"bateria":90,"estado":"NORMAL"}` |
-| `ds8/frio/eventos` | `{"tipo":"temperatura_alta"}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada` |
+| `ds8/frio/datos` | `{"temperatura":5,"luz":false,"bateria":90,"estado":"NORMAL","momento":1796083200}` |
+| `ds8/frio/eventos` | `{"tipo":"temperatura_alta","momento":1796083200}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada` |
 | `ds8/frio/comandos` | `encender_frio` |
 | `ds8/frio/respuestas` | `{"accion":"encender_frio","origen":"mqtt","resultado":"ok"}` |
 
@@ -54,6 +54,8 @@ Broker `broker.hivemq.com`
 | `lecturas` | id, temperatura, luz, bateria, estado, fecha |
 | `eventos` | id, tipo, fecha |
 | `comandos` | id, accion, origen, resultado, fecha |
+
+`momento` es la hora Unix de la Pico (NTP). Si es `null`, la fecha la pone la PC al guardar.
 
 ## Adafruit IO
 

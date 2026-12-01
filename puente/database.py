@@ -1,5 +1,6 @@
 # Guardar en MariaDB
 
+from datetime import datetime
 import pymysql
 
 SERVIDOR = "localhost"
@@ -19,15 +20,22 @@ def ejecutar(sql, valores):
     conexion.close()
 
 
+def fecha(datos):
+    """Hora de la Pico, o la de ahora si no la sabe"""
+    if datos.get("momento") is None:
+        return datetime.now()
+    return datetime.fromtimestamp(datos["momento"])
+
+
 def guardar_lectura(datos):
     ejecutar(
-        "INSERT INTO lecturas (temperatura, luz, bateria, estado) VALUES (%s, %s, %s, %s)",
-        (datos["temperatura"], datos["luz"], datos["bateria"], datos["estado"]),
+        "INSERT INTO lecturas (fecha, temperatura, luz, bateria, estado) VALUES (%s, %s, %s, %s, %s)",
+        (fecha(datos), datos["temperatura"], datos["luz"], datos["bateria"], datos["estado"]),
     )
 
 
 def guardar_evento(datos):
-    ejecutar("INSERT INTO eventos (tipo) VALUES (%s)", (datos["tipo"],))
+    ejecutar("INSERT INTO eventos (fecha, tipo) VALUES (%s, %s)", (fecha(datos), datos["tipo"]))
 
 
 def guardar_comando(datos):

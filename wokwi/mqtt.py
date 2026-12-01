@@ -6,6 +6,7 @@ import time
 import machine
 import ubinascii
 import ujson
+import ntptime
 from umqttsimple import MQTTClient, MQTTException
 import secretos
 import config
@@ -36,6 +37,7 @@ conectado = False
 al_recibir_comando = None
 segundos_adafruit = 0
 segundos_sin_red = 0
+hora_sincronizada = False
 
 
 def iniciar(al_recibir):
@@ -102,6 +104,8 @@ def conectar_red():
     global cliente_hivemq, cliente_adafruit, conectado
     if not revisar_wifi():
         return
+    if not hora_sincronizada:
+        sincronizar_hora()
     cerrar(cliente_hivemq)
     cerrar(cliente_adafruit)
     try:
@@ -111,6 +115,23 @@ def conectar_red():
         conectado = True
     except ERRORES_DE_RED as error:
         print("No se pudo conectar:", error)
+
+
+def sincronizar_hora():
+    global hora_sincronizada
+    try:
+        ntptime.settime()
+        hora_sincronizada = True
+        print("Hora sincronizada")
+    except OSError as error:
+        print("No se pudo sincronizar la hora:", error)
+
+
+def momento():
+    """Segundos Unix o None si no hay hora real"""
+    if not hora_sincronizada:
+        return None
+    return time.time()
 
 
 def conectar(id_cliente, servidor, tema, usuario=None, clave=None):
