@@ -1,20 +1,14 @@
-USE frio;
-
-CREATE OR REPLACE VIEW ultimas_lecturas AS
+CREATE VIEW IF NOT EXISTS ultimas_lecturas AS
 SELECT * FROM lecturas ORDER BY id DESC LIMIT 50;
 
-CREATE OR REPLACE VIEW ultimos_eventos AS
+CREATE VIEW IF NOT EXISTS ultimos_eventos AS
 SELECT * FROM eventos ORDER BY id DESC LIMIT 50;
 
-CREATE OR REPLACE VIEW ultimos_comandos AS
+CREATE VIEW IF NOT EXISTS ultimos_comandos AS
 SELECT * FROM comandos ORDER BY id DESC LIMIT 50;
 
-CREATE OR REPLACE VIEW lecturas_en_alarma AS
+CREATE VIEW IF NOT EXISTS lecturas_en_alarma AS
 SELECT * FROM lecturas WHERE estado = 'ALARMA';
 
-DELIMITER //
-CREATE OR REPLACE PROCEDURE lecturas_entre(IN desde DATETIME, IN hasta DATETIME)
-BEGIN
-    SELECT * FROM lecturas WHERE fecha BETWEEN desde AND hasta;
-END //
-DELIMITER ;
+CREATE VIEW IF NOT EXISTS lecturas_de_hoy AS
+SELECT * FROM lecturas WHERE date(fecha) = date('now', 'localtime');

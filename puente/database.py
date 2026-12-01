@@ -1,45 +1,50 @@
-# Guardar en MariaDB
+# Guardar en SQLite
 
 from datetime import datetime
-import pymysql
+from pathlib import Path
+import sqlite3
 
-SERVIDOR = "localhost"
-USUARIO = "ds8"
-CLAVE = "ds8"
-BASE_DE_DATOS = "frio"
+CARPETA = Path(__file__).parent
+ARCHIVO = CARPETA / "frio.db"
+SCRIPTS = [CARPETA.parent / "sql" / "schema.sql", CARPETA.parent / "sql" / "consultas.sql"]
 
 
-def conectar():
-    return pymysql.connect(host=SERVIDOR, user=USUARIO, password=CLAVE, database=BASE_DE_DATOS, autocommit=True)
+def crear_tablas():
+    conexion = sqlite3.connect(ARCHIVO)
+    for script in SCRIPTS:
+        conexion.executescript(script.read_text())
+    conexion.close()
 
 
 def ejecutar(sql, valores):
-    conexion = conectar()
-    cursor = conexion.cursor()
-    cursor.execute(sql, valores)
+    conexion = sqlite3.connect(ARCHIVO)
+    conexion.execute(sql, valores)
+    conexion.commit()
     conexion.close()
 
 
 def obtener_fecha(datos):
     """Hora de la Pico, o la de ahora si no la sabe"""
     if datos.get("momento") is None:
-        return datetime.now()
-    return datetime.fromtimestamp(datos["momento"])
+        fecha = datetime.now()
+    else:
+        fecha = datetime.fromtimestamp(datos["momento"])
+    return fecha.isoformat(sep=" ", timespec="seconds")
 
 
 def guardar_lectura(datos):
     ejecutar(
-        "INSERT INTO lecturas (fecha, temperatura, luz, bateria, estado) VALUES (%s, %s, %s, %s, %s)",
+        "INSERT INTO lecturas (fecha, temperatura, luz, bateria, estado) VALUES (?, ?, ?, ?, ?)",
         (obtener_fecha(datos), datos["temperatura"], datos["luz"], datos["bateria"], datos["estado"]),
     )
 
 
 def guardar_evento(datos):
-    ejecutar("INSERT INTO eventos (fecha, tipo) VALUES (%s, %s)", (obtener_fecha(datos), datos["tipo"]))
+    ejecutar("INSERT INTO eventos (fecha, tipo) VALUES (?, ?)", (obtener_fecha(datos), datos["tipo"]))
 
 
 def guardar_comando(datos):
     ejecutar(
-        "INSERT INTO comandos (fecha, accion, origen, resultado) VALUES (%s, %s, %s, %s)",
+        "INSERT INTO comandos (fecha, accion, origen, resultado) VALUES (?, ?, ?, ?)",
         (obtener_fecha(datos), datos["accion"], datos["origen"], datos["resultado"]),
     )

@@ -14,7 +14,7 @@ Monitoreo de nevera de vacunas entre 2 y 8 °C.
 | Sensores | DHT22, LDR, potenciómetro, botón |
 | Actuadores | LED RGB, buzzer, relay, LCD |
 | MQTT | HiveMQ |
-| Base de datos | MariaDB |
+| Base de datos | SQLite |
 | Nube | Adafruit IO |
 
 ## Pines
@@ -37,33 +37,33 @@ Monitoreo de nevera de vacunas entre 2 y 8 °C.
 3. Luz durante 30 s o batería bajo 20% pasa a `AVISO` (LED amarillo). Luz durante 2 min pasa a `ALARMA`.
 4. Adafruit IO cada 10 s.
 5. Comandos por `ds8/frio/comandos` o Adafruit IO, respuesta en `ds8/frio/respuestas`.
-6. `puente/` guarda todo en MariaDB.
+6. `puente/` guarda todo en SQLite (`puente/frio.db`).
 
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
 | `wokwi/` | Pico W y diagram.json |
-| `puente/` | MQTT a MariaDB |
+| `puente/` | MQTT a SQLite |
 | `sql/` | Tablas y consultas |
 | `documentos/` | Enunciado, contrato, tareas, capturas |
 
 ## Uso
 
-### Base de datos
-
-```
-mariadb -u root -e "CREATE USER 'ds8'@'localhost' IDENTIFIED BY 'ds8'; GRANT ALL ON frio.* TO 'ds8'@'localhost';"
-mariadb -u root < sql/schema.sql
-mariadb -u root < sql/consultas.sql
-```
-
 ### Puente
 
 ```
 pip install -r requirements.txt
-cd puente
-python logger.py
+python puente/logger.py
+```
+
+Crea `puente/frio.db` con las tablas y vistas al arrancar.
+
+### Consultas
+
+```
+sqlite3 -box puente/frio.db "SELECT * FROM ultimos_eventos"
+sqlite3 -box puente/frio.db "SELECT * FROM lecturas WHERE fecha BETWEEN '2026-12-01 08:00' AND '2026-12-01 12:00'"
 ```
 
 ### Wokwi

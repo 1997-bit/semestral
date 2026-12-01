@@ -47,7 +47,9 @@ Broker `broker.hivemq.com`
 | `ds8/frio/comandos` | `encender_frio` |
 | `ds8/frio/respuestas` | `{"accion":"encender_frio","origen":"mqtt","resultado":"ok","momento":1796083200}` |
 
-## MariaDB
+## SQLite
+
+`puente/frio.db`, lo crea `logger.py` al arrancar.
 
 | Tabla | Columnas |
 |---|---|

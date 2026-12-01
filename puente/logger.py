@@ -1,4 +1,4 @@
-# Escucha HiveMQ y guarda en MariaDB
+# Escucha HiveMQ y guarda en SQLite
 
 import json
 import paho.mqtt.client as mqtt
@@ -20,7 +20,7 @@ def al_conectar(cliente, userdata, flags, codigo, properties):
 
 
 def al_recibir(cliente, userdata, mensaje):
-    # Un mensaje malo o MariaDB caida no deben detener el logger
+    # Un mensaje malo o un error al guardar no deben detener el logger
     try:
         datos = json.loads(mensaje.payload)
         print(mensaje.topic, datos)
@@ -34,6 +34,7 @@ def al_recibir(cliente, userdata, mensaje):
         print("No se guardo", mensaje.topic, mensaje.payload, error)
 
 
+database.crear_tablas()
 cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)  # sin ID fijo, el broker asigna uno unico
 cliente.on_connect = al_conectar
 cliente.on_message = al_recibir
