@@ -17,7 +17,7 @@ SEGUNDOS_SILENCIO = 120
 SEGUNDOS_PARA_RECONECTAR = 30  # cada intento bloquea hasta ~2 x SEGUNDOS_ESPERA_SERVIDOR
 SEGUNDOS_ESPERA_WIFI = 15  # solo al encender
 SEGUNDOS_ESPERA_HORA = 5  # NTP, por defecto 1 no alcanza en Wokwi
-SEGUNDOS_ESPERA_SERVIDOR = 15  # por paso; en Wokwi Adafruit tarda mas de 5 s en aceptar
+SEGUNDOS_ESPERA_SERVIDOR = 15  # en Wokwi Adafruit tarda mas de 5 s en aceptar
 SEGUNDOS_ANTIRREBOTE = 0.25  # boton
 
 # Mensajes guardados sin red

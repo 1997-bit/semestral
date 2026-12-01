@@ -1,6 +1,4 @@
-# Wi-Fi, HiveMQ y Adafruit IO
-# Sin red la alarma sigue funcionando, solo no se comunica
-# Cada servidor se conecta por separado: si uno falla, el otro sigue
+# Wi-Fi, HiveMQ y Adafruit IO; sin red la nevera sigue vigilando
 
 import network
 import time
