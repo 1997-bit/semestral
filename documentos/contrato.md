@@ -57,7 +57,7 @@ Broker `broker.hivemq.com`
 
 ## Adafruit IO
 
-Cuenta en `wokwi/secretos.py`, copiado de `secretos_ejemplo.py`.
+Cuenta en `wokwi/secretos.py`.
 
 | Feed | Dato |
 |---|---|

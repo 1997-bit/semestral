@@ -70,7 +70,7 @@ python logger.py
 
 1. Proyecto Pico W con MicroPython.
 2. Subir `wokwi/`.
-3. Copiar `secretos_ejemplo.py` a `secretos.py` con la cuenta de Adafruit IO.
+3. Poner la cuenta de Adafruit IO en `secretos.py`.
 
 ## Documentos
 
