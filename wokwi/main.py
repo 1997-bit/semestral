@@ -11,6 +11,7 @@ import config
 boton_pendiente = False
 toca_leer = False
 ultimo_boton = 0
+SEGUNDOS_ENTRE_VUELTAS = 0.05  # atiende comandos rapido
 MILISEGUNDOS_ANTIRREBOTE = int(config.SEGUNDOS_ANTIRREBOTE * 1000)  # la interrupcion no puede usar decimales
 
 
@@ -88,7 +89,7 @@ def main():
             mqtt.publicar_adafruit_si_toca(datos)
             mqtt.reconectar_si_toca()
 
-        sleep(0.05)
+        sleep(SEGUNDOS_ENTRE_VUELTAS)
 
 
 sensores.boton.irq(trigger=Pin.IRQ_FALLING, handler=al_presionar)

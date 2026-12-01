@@ -16,6 +16,7 @@ RED_WIFI = 'Wokwi-GUEST'
 CLAVE_WIFI = ''
 
 PUERTO_MQTT = 1883
+SEGUNDOS_KEEPALIVE = 60
 ID_PLACA = ubinascii.hexlify(machine.unique_id()).decode()
 
 TEMA_DATOS = b"ds8/frio/datos"
@@ -183,7 +184,7 @@ def conectar(servidor):
     cerrar(servidor["cliente"])
     servidor["cliente"] = None
     cliente = MQTTClient(servidor["id"], servidor["servidor"], port=PUERTO_MQTT, user=servidor["usuario"],
-                         password=servidor["clave"], keepalive=60)
+                         password=servidor["clave"], keepalive=SEGUNDOS_KEEPALIVE)
     cliente.set_callback(al_recibir_comando)
     try:
         cliente.connect(timeout=config.SEGUNDOS_ESPERA_SERVIDOR)

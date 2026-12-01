@@ -11,7 +11,7 @@ relay = Pin(pines.PIN_RELAY, Pin.OUT)
 buzzer = PWM(Pin(pines.PIN_BUZZER))
 buzzer.freq(config.BUZZER_TONO)
 
-i2c = I2C(0, sda=Pin(pines.LCD_SDA), scl=Pin(pines.LCD_SCL), freq=400000)
+i2c = I2C(0, sda=Pin(pines.LCD_SDA), scl=Pin(pines.LCD_SCL), freq=pines.LCD_FRECUENCIA)
 pantalla = I2cLcd(i2c, pines.LCD_DIRECCION, pines.LCD_FILAS, pines.LCD_COLUMNAS)
 
 # LED RGB
