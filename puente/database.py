@@ -40,6 +40,6 @@ def guardar_evento(datos):
 
 def guardar_comando(datos):
     ejecutar(
-        "INSERT INTO comandos (accion, origen, resultado) VALUES (%s, %s, %s)",
-        (datos["accion"], datos["origen"], datos["resultado"]),
+        "INSERT INTO comandos (fecha, accion, origen, resultado) VALUES (%s, %s, %s, %s)",
+        (fecha(datos), datos["accion"], datos["origen"], datos["resultado"]),
     )

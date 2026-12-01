@@ -18,5 +18,8 @@ SEGUNDOS_PARA_RECONECTAR = 6
 SEGUNDOS_ESPERA_WIFI = 15  # solo al encender
 SEGUNDOS_ANTIRREBOTE = 0.25  # boton
 
+# Mensajes guardados sin red
+MAXIMO_PENDIENTES = 100  # unos 3 min de lecturas
+
 # Buzzer
 BUZZER_TONO = 2000  # Hz

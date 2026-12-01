@@ -38,6 +38,7 @@ al_recibir_comando = None
 segundos_adafruit = 0
 segundos_sin_red = 0
 hora_sincronizada = False
+pendientes = []  # (tema, datos) sin enviar, el mas viejo primero
 
 
 def iniciar(al_recibir):
@@ -48,7 +49,11 @@ def iniciar(al_recibir):
 
 
 def publicar(tema, datos):
-    usar_red(enviar_hivemq, tema, datos)
+    if usar_red(enviar_hivemq, tema, datos):
+        return
+    if len(pendientes) >= config.MAXIMO_PENDIENTES:
+        pendientes.pop(0)
+    pendientes.append((tema, datos))
 
 
 def revisar_mensajes():
@@ -115,6 +120,18 @@ def conectar_red():
         conectado = True
     except ERRORES_DE_RED as error:
         print("No se pudo conectar:", error)
+        return
+    enviar_pendientes()
+
+
+def enviar_pendientes():
+    if pendientes:
+        print("Enviando", len(pendientes), "pendientes")
+    while pendientes:
+        tema, datos = pendientes[0]
+        if not usar_red(enviar_hivemq, tema, datos):
+            return
+        pendientes.pop(0)
 
 
 def sincronizar_hora():
@@ -161,12 +178,15 @@ def perder_conexion(error):
 
 
 def usar_red(funcion, *argumentos):
+    """True si se pudo usar la red"""
     if not conectado:
-        return
+        return False
     try:
         funcion(*argumentos)
+        return True
     except ERRORES_DE_RED as error:
         perder_conexion(error)
+        return False
 
 
 def enviar_hivemq(tema, datos):

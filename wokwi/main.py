@@ -32,7 +32,7 @@ def al_cumplir_tiempo(timer):
 
 def procesar_comando(accion, origen):
     resultado = alarma.ejecutar_comando(accion)
-    datos = {"accion": accion, "origen": origen, "resultado": resultado}
+    datos = {"accion": accion, "origen": origen, "resultado": resultado, "momento": mqtt.momento()}
     print("[CMD]", datos)
     mqtt.publicar(mqtt.TEMA_RESPUESTAS, datos)
 

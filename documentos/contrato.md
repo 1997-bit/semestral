@@ -45,7 +45,7 @@ Broker `broker.hivemq.com`
 | `ds8/frio/datos` | `{"temperatura":5,"luz":false,"bateria":90,"estado":"NORMAL","momento":1796083200}` |
 | `ds8/frio/eventos` | `{"tipo":"temperatura_alta","momento":1796083200}`, `temperatura_baja`, `temperatura_normal`, `exposicion_luz`, `luz_normal`, `bateria_baja`, `bateria_normal`, `alarma_reactivada`, `comando_rechazado` |
 | `ds8/frio/comandos` | `{"accion":"encender_frio","token":"..."}`. Sin el token de `secretos.py` se rechaza |
-| `ds8/frio/respuestas` | `{"accion":"encender_frio","origen":"mqtt","resultado":"ok"}` |
+| `ds8/frio/respuestas` | `{"accion":"encender_frio","origen":"mqtt","resultado":"ok","momento":1796083200}` |
 
 ## MariaDB
 
@@ -56,6 +56,8 @@ Broker `broker.hivemq.com`
 | `comandos` | id, accion, origen, resultado, fecha |
 
 `momento` es la hora Unix de la Pico (NTP). Si es `null`, la fecha la pone la PC al guardar.
+
+Sin red, datos, eventos y respuestas se guardan en memoria (máximo 100, se borra el más viejo) y se envían en orden al reconectar. Si la Pico se reinicia sin red, se pierden.
 
 ## Adafruit IO
 
