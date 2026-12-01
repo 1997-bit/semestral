@@ -3,6 +3,8 @@
 
 import network
 import time
+import machine
+import ubinascii
 import ujson
 from umqttsimple import MQTTClient, MQTTException
 import secretos
@@ -12,10 +14,11 @@ SSID = 'Wokwi-GUEST'
 PASSWORD = ''
 
 MQTT_BROKER = "broker.hivemq.com"
-CLIENT_ID = "ds8_frio_pico1"
+ID_PLACA = ubinascii.hexlify(machine.unique_id()).decode()
+CLIENT_ID = "ds8_frio_" + ID_PLACA
 
 ADAFRUIT_SERVIDOR = "io.adafruit.com"
-ADAFRUIT_CLIENT_ID = "ds8_frio_aio"
+ADAFRUIT_CLIENT_ID = "ds8_frio_aio_" + ID_PLACA
 
 TEMA_DATOS = b"ds8/frio/datos"
 TEMA_EVENTOS = b"ds8/frio/eventos"
