@@ -1,7 +1,7 @@
 # Las interrupciones solo marcan, el loop hace el trabajo
 
 from machine import Pin, Timer
-from time import sleep
+from time import sleep, ticks_ms, ticks_diff
 import sensores
 import actuadores
 import alarma
@@ -10,10 +10,16 @@ import config
 
 boton_pendiente = False
 toca_leer = False
+ultimo_boton = 0
+MILISEGUNDOS_ANTIRREBOTE = int(config.SEGUNDOS_ANTIRREBOTE * 1000)  # la interrupcion no puede usar decimales
 
 
 def al_presionar(pin):
-    global boton_pendiente
+    global boton_pendiente, ultimo_boton
+    ahora = ticks_ms()
+    if ticks_diff(ahora, ultimo_boton) < MILISEGUNDOS_ANTIRREBOTE:
+        return
+    ultimo_boton = ahora
     boton_pendiente = True
 
 
