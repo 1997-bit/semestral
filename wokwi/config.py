@@ -17,6 +17,7 @@ SEGUNDOS_SILENCIO = 120
 SEGUNDOS_PARA_RECONECTAR = 6
 SEGUNDOS_ESPERA_WIFI = 15  # solo al encender
 SEGUNDOS_ESPERA_HORA = 5  # NTP, por defecto 1 no alcanza en Wokwi
+SEGUNDOS_ESPERA_SERVIDOR = 5  # MQTT, sin limite la Pico se queda esperando
 SEGUNDOS_ANTIRREBOTE = 0.25  # boton
 
 # Mensajes guardados sin red

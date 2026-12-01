@@ -28,7 +28,9 @@ TEMA_COMANDOS = b"ds8/frio/comandos"
 
 FEEDS = secretos.AIO_USUARIO + "/feeds/"
 
-ERRORES_DE_RED = (OSError, MQTTException)  # MQTTException: servidor rechaza, ej. key mala
+# MQTTException: servidor rechaza, ej. key mala
+# IndexError y AssertionError: umqttsimple cuando el servidor cierra a medias
+ERRORES_DE_RED = (OSError, MQTTException, IndexError, AssertionError)
 
 wifi = network.WLAN(network.STA_IF)
 cliente_hivemq = None
@@ -156,7 +158,7 @@ def conectar(id_cliente, servidor, tema, usuario=None, clave=None):
     print("Conectando a", servidor)
     cliente = MQTTClient(id_cliente, servidor, user=usuario, password=clave, keepalive=60)
     cliente.set_callback(al_recibir_comando)
-    cliente.connect()
+    cliente.connect(timeout=config.SEGUNDOS_ESPERA_SERVIDOR)
     cliente.subscribe(tema)
     print("Conectado a", servidor)
     return cliente
