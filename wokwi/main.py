@@ -7,10 +7,8 @@ import sensores
 import actuadores
 import alarma
 import mqtt
-import adafruit
 
 cliente = None
-cliente_aio = None
 boton_pendiente = False
 lectura_pendiente = False
 
@@ -32,12 +30,12 @@ def procesar_comando(accion, origen):
     mqtt.publicar(cliente, mqtt.TOPIC_PUB_ACK, datos)
 
 
-def recepcion_comandos(topic, msg):
-    procesar_comando(msg.decode(), "mqtt")
-
-
-def recepcion_adafruit(topic, msg):
-    procesar_comando(msg.decode(), "adafruit")
+def al_recibir(topic, msg):
+    if topic == mqtt.TOPIC_SUB_COMANDOS:
+        origen = "mqtt"
+    else:
+        origen = "adafruit"
+    procesar_comando(msg.decode(), origen)
 
 
 def enviar_datos():
@@ -50,22 +48,22 @@ def enviar_datos():
 
     datos = {
         "temperatura": temperatura,
-        "puerta": int(sensores.puerta_abierta()),
+        "puerta": sensores.puerta_abierta(),
         "bateria": sensores.leer_bateria(),
         "estado": alarma.estado,
     }
     print("[DATOS]", datos)
     mqtt.publicar(cliente, mqtt.TOPIC_PUB_DATOS, datos)
-    actuadores.mostrar("Temp: {} C".format(temperatura), alarma.estado)
+    actuadores.mostrar("Temp: " + str(temperatura) + " C", alarma.estado)
     return datos
 
 
 def main():
-    global cliente, cliente_aio, boton_pendiente, lectura_pendiente
+    global cliente, boton_pendiente, lectura_pendiente
     actuadores.iniciar()
     mqtt.conectar_wifi()
-    cliente = mqtt.conectar_broker(recepcion_comandos)
-    cliente_aio = adafruit.conectar(recepcion_adafruit)
+    cliente = mqtt.conectar_broker(al_recibir)
+    cliente_aio = mqtt.conectar_adafruit(al_recibir)
     actuadores.actualizar_indicadores(alarma.estado)  # ya conectado, verde o rojo
     lecturas = 0
 
@@ -80,9 +78,10 @@ def main():
         if lectura_pendiente:
             lectura_pendiente = False
             datos = enviar_datos()
-            lecturas += 1
-            if lecturas % 5 == 0:  # Adafruit cada 10 s, limite 30 datos/min
-                adafruit.publicar(cliente_aio, datos)
+            lecturas = lecturas + 1
+            if lecturas == 5:  # Adafruit cada 10 s, limite 30 datos/min
+                lecturas = 0
+                mqtt.publicar_adafruit(cliente_aio, datos)
 
         sleep_ms(50)
 

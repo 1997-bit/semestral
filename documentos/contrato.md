@@ -8,7 +8,7 @@
 
 ```python
 leer_temperatura()  # grados
-puerta_abierta()  # True / False, LDR
+puerta_abierta()  # 1 abierta / 0 cerrada, LDR
 leer_bateria()  # 0 a 100, potenciómetro
 boton  # Pin, interrupcion en main.py
 ```

@@ -8,11 +8,11 @@ import database
 def al_recibir(cliente, userdata, msg):
     datos = json.loads(msg.payload)
     print(msg.topic, datos)
-    if msg.topic.endswith("datos"):
+    if msg.topic == "ds8/frio/datos":
         database.guardar_lectura(datos)
-    elif msg.topic.endswith("eventos"):
+    elif msg.topic == "ds8/frio/eventos":
         database.guardar_evento(datos)
-    elif msg.topic.endswith("ack"):
+    elif msg.topic == "ds8/frio/ack":
         database.guardar_comando(datos)
 
 

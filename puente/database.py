@@ -8,9 +8,10 @@ def conectar():
 
 
 def ejecutar(sql, valores):
-    with conectar() as conexion:
-        with conexion.cursor() as cursor:
-            cursor.execute(sql, valores)
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute(sql, valores)
+    conexion.close()
 
 
 def guardar_lectura(datos):

@@ -1,10 +1,7 @@
 import pines
 import actuadores
 
-NORMAL = "NORMAL"
-ALARMA = "ALARMA"
-
-estado = NORMAL
+estado = "NORMAL"
 
 
 def cambiar_estado(nuevo):
@@ -18,16 +15,16 @@ def revisar(temperatura):
     """Cambia de estado si la temperatura sale o vuelve al rango. Evento o None"""
     if temperatura is None:
         return None
-    if estado == NORMAL and temperatura > pines.TEMP_MAX:
-        cambiar_estado(ALARMA)
+    if estado == "NORMAL" and temperatura > pines.TEMP_MAX:
+        cambiar_estado("ALARMA")
         actuadores.encender_frio()
         return "temperatura_alta"
-    if estado == NORMAL and temperatura < pines.TEMP_MIN:
-        cambiar_estado(ALARMA)
+    if estado == "NORMAL" and temperatura < pines.TEMP_MIN:
+        cambiar_estado("ALARMA")
         actuadores.apagar_frio()
         return "temperatura_baja"
-    if estado == ALARMA and pines.TEMP_MIN <= temperatura <= pines.TEMP_MAX:
-        cambiar_estado(NORMAL)
+    if estado == "ALARMA" and temperatura >= pines.TEMP_MIN and temperatura <= pines.TEMP_MAX:
+        cambiar_estado("NORMAL")
         return "temperatura_normal"
     return None
 
@@ -37,7 +34,7 @@ def ejecutar_comando(accion):
         actuadores.encender_frio()
     elif accion == "apagar_frio":
         actuadores.apagar_frio()
-    elif accion == "silenciar" and estado == ALARMA:
+    elif accion == "silenciar" and estado == "ALARMA":
         # Solo apaga zumbador, sigue en ALARMA
         actuadores.apagar_zumbador()
     else:

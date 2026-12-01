@@ -19,9 +19,11 @@ def leer_temperatura():
 
 def puerta_abierta():
     # AO baja con mas luz, calibrar LDR_UMBRAL en Wokwi
-    return ldr.read_u16() < pines.LDR_UMBRAL
+    if ldr.read_u16() < pines.LDR_UMBRAL:
+        return 1
+    return 0
 
 
 def leer_bateria():
     """0 a 100"""
-    return pot.read_u16() * 100 // 65535
+    return int(pot.read_u16() * 100 / 65535)
