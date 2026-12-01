@@ -2,11 +2,13 @@
 
 from machine import Pin, Timer
 from time import sleep, ticks_ms, ticks_diff
+import ujson
 import sensores
 import actuadores
 import alarma
 import mqtt
 import config
+import secretos
 
 boton_pendiente = False
 toca_leer = False
@@ -35,12 +37,31 @@ def procesar_comando(accion, origen):
     mqtt.publicar(mqtt.TEMA_RESPUESTAS, datos)
 
 
+def leer_comando_hivemq(texto):
+    """Accion o None si el token no es valido"""
+    try:
+        comando = ujson.loads(texto)
+        if comando.get("token") != secretos.TOKEN_COMANDOS:
+            return None
+        return comando.get("accion")
+    except (ValueError, AttributeError):  # no es JSON o no es un objeto
+        return None
+
+
 def al_recibir(topic, mensaje):
-    if topic == mqtt.TEMA_COMANDOS:
-        origen = "mqtt"
-    else:
-        origen = "adafruit"
-    procesar_comando(mensaje.decode(), origen)
+    try:
+        texto = mensaje.decode()
+    except UnicodeError:
+        return
+    if topic != mqtt.TEMA_COMANDOS:
+        procesar_comando(texto, "adafruit")
+        return
+    accion = leer_comando_hivemq(texto)
+    if accion is None:
+        print("[SEGURIDAD] comando rechazado")
+        mqtt.publicar(mqtt.TEMA_EVENTOS, {"tipo": "comando_rechazado", "momento": mqtt.momento()})
+        return
+    procesar_comando(accion, "mqtt")
 
 
 def atender_lectura():
