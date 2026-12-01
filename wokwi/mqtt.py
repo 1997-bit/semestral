@@ -67,7 +67,7 @@ def iniciar(al_recibir):
 
 
 def publicar(tema, datos):
-    if usar(hivemq, enviar_hivemq, tema, datos):
+    if enviar_hivemq(tema, datos):
         return
     if len(pendientes) >= config.MAXIMO_PENDIENTES:
         pendientes.pop(0)
@@ -76,7 +76,12 @@ def publicar(tema, datos):
 
 def revisar_mensajes():
     for servidor in SERVIDORES:
-        usar(servidor, revisar_cliente)
+        if not servidor["conectado"]:
+            continue
+        try:
+            servidor["cliente"].check_msg()
+        except ERRORES_DE_RED as error:
+            perder_conexion(servidor, error)
 
 
 def publicar_adafruit_si_toca(datos):
@@ -85,7 +90,17 @@ def publicar_adafruit_si_toca(datos):
     if segundos_adafruit < config.SEGUNDOS_ENTRE_ENVIOS_ADAFRUIT:
         return
     segundos_adafruit = 0
-    usar(adafruit, enviar_adafruit, datos)
+    if not adafruit["conectado"]:
+        return
+    cliente = adafruit["cliente"]
+    try:
+        if datos["temperatura"] is not None:
+            cliente.publish(FEEDS + "temperatura", str(datos["temperatura"]))
+        cliente.publish(FEEDS + "luz", str(int(datos["luz"])))  # 0 o 1 para el indicador
+        cliente.publish(FEEDS + "bateria", str(datos["bateria"]))
+        cliente.publish(FEEDS + "estado", datos["estado"])
+    except ERRORES_DE_RED as error:
+        perder_conexion(adafruit, error)
 
 
 def reconectar_si_toca():
@@ -141,7 +156,7 @@ def enviar_pendientes():
         print("Enviando", len(pendientes), "pendientes")
     while pendientes:
         tema, datos = pendientes[0]
-        if not usar(hivemq, enviar_hivemq, tema, datos):
+        if not enviar_hivemq(tema, datos):
             return
         pendientes.pop(0)
 
@@ -191,30 +206,18 @@ def cerrar(cliente):
         pass
 
 
-def usar(servidor, funcion, *argumentos):
-    """True si se pudo usar el servidor"""
-    if not servidor["conectado"]:
+def perder_conexion(servidor, error):
+    servidor["conectado"] = False
+    print("[RED]", servidor["nombre"], "conexion perdida:", repr(error))
+
+
+def enviar_hivemq(tema, datos):
+    """True si se envio"""
+    if not hivemq["conectado"]:
         return False
     try:
-        funcion(servidor["cliente"], *argumentos)
+        hivemq["cliente"].publish(tema, ujson.dumps(datos))
         return True
     except ERRORES_DE_RED as error:
-        servidor["conectado"] = False
-        print("[RED]", servidor["nombre"], "conexion perdida:", repr(error))
+        perder_conexion(hivemq, error)
         return False
-
-
-def enviar_hivemq(cliente, tema, datos):
-    cliente.publish(tema, ujson.dumps(datos))
-
-
-def revisar_cliente(cliente):
-    cliente.check_msg()
-
-
-def enviar_adafruit(cliente, datos):
-    if datos["temperatura"] is not None:
-        cliente.publish(FEEDS + "temperatura", str(datos["temperatura"]))
-    cliente.publish(FEEDS + "luz", str(int(datos["luz"])))  # 0 o 1 para el indicador
-    cliente.publish(FEEDS + "bateria", str(datos["bateria"]))
-    cliente.publish(FEEDS + "estado", datos["estado"])
